@@ -11,12 +11,11 @@ const LOTTIE_URL = "https://raw.githubusercontent.com/kalaanakonda/Video-morpho/
 
 const GRID_COLS = 40;
 const GRID_ROWS = 12;
-const RIPPLE_DURATION = 2500; 
+const RIPPLE_DURATION = 500; // 0.5s cycle
 
 const GridCell = memo(({ x, y, activeJolt }: { x: number, y: number, activeJolt: { index: number, time: number } | null }) => {
   const [joltKey, setJoltKey] = useState(0);
   const [intensity, setIntensity] = useState(0);
-  const maxRadius = 6; // Set to 6 boxes as requested
 
   useEffect(() => {
     if (!activeJolt) return;
@@ -25,11 +24,12 @@ const GridCell = memo(({ x, y, activeJolt }: { x: number, y: number, activeJolt:
     const joltRow = Math.floor(activeJolt.index / GRID_COLS);
     const distance = Math.sqrt(Math.pow(x - joltCol, 2) + Math.pow(y - joltRow, 2));
 
-    if (distance < maxRadius) {
-      const delay = distance * 45; // Smooth outward delay
+    // radius: skips the first 2 squares and propagates out to box 6
+    if (distance >= 2 && distance <= 6) {
+      const delay = distance * 40; // 40ms per step
       const timer = setTimeout(() => {
         setJoltKey(activeJolt.time);
-        setIntensity(Math.max(0, 0.25 * (1 - (distance / maxRadius))));
+        setIntensity(Math.max(0, 0.35 * (1 - (distance / 6))));
       }, delay);
       return () => clearTimeout(timer);
     }
@@ -110,7 +110,7 @@ export function VideoHero() {
   }, [hasScrolled]);
 
   const handleCellHover = useCallback((index: number) => {
-    // Lock logic: only one ripple at a time
+    // Single-ripple lock: only one ripple at a time
     if (isRippleActive.current) return;
 
     isRippleActive.current = true;
@@ -163,7 +163,7 @@ export function VideoHero() {
           />
         </div>
 
-        {/* Network Stats - Transitions simply when scrolling */}
+        {/* Network Stats */}
         <div className={cn(
           "absolute bottom-12 left-12 z-30 flex flex-col gap-6 transition-opacity duration-700 ease-out pointer-events-none",
           hasScrolled ? "opacity-0" : "opacity-100"
@@ -178,7 +178,7 @@ export function VideoHero() {
           </div>
         </div>
 
-        {/* Scroll Hint - Transitions simply when scrolling */}
+        {/* Scroll Hint */}
         <div className={cn(
           "absolute bottom-12 right-12 z-30 flex items-center gap-4 transition-opacity duration-700 ease-out pointer-events-none",
           hasScrolled ? "opacity-0" : "opacity-100"
@@ -217,7 +217,7 @@ export function VideoHero() {
                 <div 
                   key={`hover-${i}`} 
                   onMouseEnter={() => handleCellHover(i)}
-                  className="w-full h-full"
+                  className="w-full h-full cursor-default"
                 />
               ))}
             </div>
