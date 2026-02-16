@@ -29,7 +29,7 @@ const GridCell = memo(({ x, y, activeJolt }: { x: number, y: number, activeJolt:
       const delay = distance * 40; // 40ms per step
       const timer = setTimeout(() => {
         setJoltKey(activeJolt.time);
-        setIntensity(Math.max(0, 0.35 * (1 - (distance / 6))));
+        setIntensity(Math.max(0, 1 - (distance / 6)));
       }, delay);
       return () => clearTimeout(timer);
     }
@@ -91,7 +91,8 @@ export function VideoHero() {
             video2Ref.current.currentTime = 0;
             video2Ref.current.play().catch(() => {});
           }
-          setTimeout(() => setShowSection(true), 100);
+          // Delay the secondary section by 1.5 seconds as requested
+          setTimeout(() => setShowSection(true), 1500);
         }
       } else {
         if (hasScrolled) {
@@ -116,7 +117,7 @@ export function VideoHero() {
     isRippleActive.current = true;
     setActiveJolt({ index, time: Date.now() });
 
-    // Unlock after RIPPLE_DURATION finishes
+    // Unlock after RIPPLE_DURATION finishes (500ms)
     setTimeout(() => {
       isRippleActive.current = false;
     }, RIPPLE_DURATION);
